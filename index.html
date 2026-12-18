@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12161c">
+<title>轮胎现货图册 · 16寸</title>
+<style>
+  :root{
+    --bg:#0f1318; --panel:#161b22; --line:#242c37;
+    --txt:#f2f4f7; --sub:#9aa5b1; --accent:#ffb020; --accent2:#ff7a1a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif}
+  body{min-height:100vh;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+  header{padding:22px 18px 14px;background:linear-gradient(180deg,#171d26 0%,#0f1318 100%);border-bottom:1px solid var(--line)}
+  .kicker{display:inline-flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.12em;color:var(--accent);font-weight:600;text-transform:uppercase}
+  .kicker::before{content:"";width:16px;height:2px;background:var(--accent);border-radius:2px}
+  h1{font-size:26px;font-weight:800;margin-top:8px;letter-spacing:.02em}
+  .meta{margin-top:8px;color:var(--sub);font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;background:rgba(255,176,32,.14);color:var(--accent);font-weight:700;font-size:12px}
+  .tip{margin-top:12px;font-size:12.5px;color:var(--sub);line-height:1.6}
+  main{padding:14px 12px 0}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  @media (min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+  @media (min-width:860px){.grid{grid-template-columns:repeat(4,1fr)}}
+  .card{position:relative;border-radius:14px;overflow:hidden;background:#1b2129;border:1px solid var(--line);aspect-ratio:3/4;cursor:pointer;transition:transform .15s ease}
+  .card:active{transform:scale(.98)}
+  .card img{width:100%;height:100%;object-fit:cover;display:block}
+  .num{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.62);backdrop-filter:blur(6px);color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;letter-spacing:.03em}
+  footer{margin-top:22px;padding:16px 18px 0;color:var(--sub);font-size:12px;line-height:1.8;border-top:1px solid var(--line)}
+  /* lightbox */
+  #lb{position:fixed;inset:0;background:rgba(5,7,10,.97);z-index:99;display:none;flex-direction:column;touch-action:none}
+  #lb.on{display:flex}
+  .lb-top{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 14px 8px;color:#dfe5ec;font-size:14px;font-weight:600}
+  .lb-close{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.1);border:0;color:#fff;font-size:20px;line-height:38px;text-align:center;cursor:pointer}
+  .lb-stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+  .lb-stage img{max-width:100%;max-height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;transition:transform .18s ease;border-radius:4px}
+  .lb-bottom{display:flex;justify-content:center;gap:12px;padding:10px 16px calc(16px + env(safe-area-inset-bottom))}
+  .lb-btn{border:0;border-radius:999px;padding:11px 22px;font-size:15px;font-weight:700;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;min-width:96px}
+  .lb-btn:disabled{opacity:.28}
+  .lb-btn.primary{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#1a1206}
+  .lb-dots{display:flex;gap:6px;justify-content:center;padding:2px 0 4px}
+  .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25)}
+  .dot.on{background:var(--accent);width:18px;border-radius:3px}
+  .saving{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:200;display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">现货实拍 · 一图看清</div>
+  <h1>轮胎现货图册</h1>
+  <div class="meta">
+    <span class="pill" id="sizePill">16 寸</span>
+    <span id="countTxt">共 10 条</span>
+  </div>
+  <div class="tip">点击任意图片看大图，左右滑动切换；大图里可长按保存或直接截图发给朋友。</div>
+</header>
+<main>
+  <div class="grid" id="grid"></div>
+</main>
+<footer>
+  以上为实拍现货，花纹、生产周期以实物为准。<br>
+  看中哪条，直接把图片发给店主确认规格与价格。
+</footer>
+
+<div id="lb" aria-modal="true" role="dialog">
+  <div class="lb-top">
+    <span id="lbCount">1 / 10</span>
+    <button class="lb-close" id="lbClose" aria-label="关闭">✕</button>
+  </div>
+  <div class="lb-stage" id="lbStage"><img id="lbImg" alt=""></div>
+  <div class="lb-dots" id="lbDots"></div>
+  <div class="lb-bottom">
+    <button class="lb-btn" id="prevBtn">上一张</button>
+    <button class="lb-btn primary" id="nextBtn">下一张</button>
+  </div>
+</div>
+<div class="saving" id="savingTip">长按图片即可保存</div>
+
+<script>
+const ITEMS = [{"t": "t01.jpg", "p": "p01.jpg"}, {"t": "t02.jpg", "p": "p02.jpg"}, {"t": "t03.jpg", "p": "p03.jpg"}, {"t": "t04.jpg", "p": "p04.jpg"}, {"t": "t05.jpg", "p": "p05.jpg"}, {"t": "t06.jpg", "p": "p06.jpg"}, {"t": "t07.jpg", "p": "p07.jpg"}, {"t": "t08.jpg", "p": "p08.jpg"}, {"t": "t09.jpg", "p": "p09.jpg"}, {"t": "t10.jpg", "p": "p10.jpg"}];
+const grid = document.getElementById('grid');
+const lb = document.getElementById('lb');
+const lbImg = document.getElementById('lbImg');
+const lbCount = document.getElementById('lbCount');
+const lbDots = document.getElementById('lbDots');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+let cur = 0;
+
+ITEMS.forEach((it, i) => {
+  const d = document.createElement('div');
+  d.className = 'card';
+  d.innerHTML = '<img loading="lazy" src="' + it.t + '" alt="轮胎实拍 ' + (i+1) + '"><span class="num">' + String(i+1).padStart(2,'0') + '</span>';
+  d.addEventListener('click', () => open(i));
+  grid.appendChild(d);
+  const dot = document.createElement('span'); dot.className = 'dot'; lbDots.appendChild(dot);
+});
+
+function render() {
+  const it = ITEMS[cur];
+  lbImg.style.transform = '';
+  lbImg.src = it.p;
+  lbCount.textContent = (cur + 1) + ' / ' + ITEMS.length;
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === ITEMS.length - 1;
+  nextBtn.textContent = cur === ITEMS.length - 1 ? '已看完' : '下一张';
+  [...lbDots.children].forEach((d, i) => d.classList.toggle('on', i === cur));
+  // preload neighbours
+  [cur - 1, cur + 1].forEach(k => { if (ITEMS[k]) { const im = new Image(); im.src = ITEMS[k].p; } });
+}
+function open(i) { cur = i; render(); lb.classList.add('on'); document.body.style.overflow = 'hidden'; history.replaceState(null, '', '#p' + (i + 1)); }
+function close() { lb.classList.remove('on'); document.body.style.overflow = ''; history.replaceState(null, '', location.pathname + location.search); }
+function go(n) { if (n < 0 || n >= ITEMS.length) return; cur = n; render(); }
+prevBtn.addEventListener('click', () => go(cur - 1));
+nextBtn.addEventListener('click', () => go(cur + 1));
+document.getElementById('lbClose').addEventListener('click', close);
+document.addEventListener('keydown', e => {
+  if (!lb.classList.contains('on')) return;
+  if (e.key === 'Escape') close();
+  if (e.key === 'ArrowLeft') go(cur - 1);
+  if (e.key === 'ArrowRight') go(cur + 1);
+});
+
+// swipe
+let sx = 0, sy = 0, tracking = false;
+const stage = document.getElementById('lbStage');
+stage.addEventListener('touchstart', e => { if (e.touches.length !== 1) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true; }, {passive: true});
+stage.addEventListener('touchmove', e => {
+  if (!tracking) return;
+  const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+  if (Math.abs(dx) > Math.abs(dy)) { lbImg.style.transform = 'translateX(' + dx * 0.35 + 'px)'; }
+}, {passive: true});
+stage.addEventListener('touchend', e => {
+  if (!tracking) return; tracking = false;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  lbImg.style.transform = '';
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { if (dx < 0) go(cur + 1); else go(cur - 1); }
+}, {passive: true});
+
+// long press hint
+let lpTimer = null;
+lbImg.addEventListener('touchstart', () => { lpTimer = setTimeout(() => { const t = document.getElementById('savingTip'); t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 1600); }, 550); }, {passive: true});
+lbImg.addEventListener('touchend', () => clearTimeout(lpTimer), {passive: true});
+lbImg.addEventListener('touchmove', () => clearTimeout(lpTimer), {passive: true});
+
+// deep link #pN
+const m = /^#p(\d+)$/.exec(location.hash);
+if (m) { const n = parseInt(m[1], 10) - 1; if (n >= 0 && n < ITEMS.length) open(n); }
+</script>
+</body>
+</html>
